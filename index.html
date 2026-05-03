@@ -2,25 +2,39 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
     <title>Baroreceptor Mechanism - Interactive Presentation</title>
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Baroreceptor">
     <style>
         * {
             margin: 0;
             padding: 0;
             box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+            -webkit-touch-callout: none;
+            -webkit-user-select: none;
+            user-select: none;
+        }
+
+        html, body {
+            width: 100%;
+            height: 100%;
+            position: fixed;
+            overflow: hidden;
         }
 
         body {
             font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
             background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            min-height: 100vh;
-            overflow: hidden;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
         }
 
         .presentation {
             width: 100%;
-            height: 100vh;
+            height: 100%;
             display: flex;
             align-items: center;
             justify-content: center;
@@ -28,12 +42,13 @@
         }
 
         .slide {
-            width: 90%;
+            width: 100%;
+            height: 100%;
             max-width: 1200px;
-            height: 90vh;
+            max-height: 100vh;
             background: white;
-            border-radius: 20px;
-            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            border-radius: 0;
+            box-shadow: none;
             padding: 60px;
             opacity: 0;
             transform: translateX(100px) scale(0.9);
@@ -41,6 +56,11 @@
             display: none;
             position: absolute;
             overflow-y: auto;
+            overflow-x: hidden;
+            -webkit-overflow-scrolling: touch;
+            word-wrap: break-word;
+            overflow-wrap: break-word;
+            hyphens: auto;
         }
 
         .slide.active {
@@ -49,6 +69,8 @@
             display: flex;
             flex-direction: column;
             justify-content: center;
+            position: relative;
+            z-index: 10;
         }
 
         .slide.prev {
@@ -85,58 +107,62 @@
             animation: fadeInUp 1s ease-out;
             position: relative;
             z-index: 1;
+            padding: 20px;
+            text-align: center;
         }
 
         .title-content h1 {
-            font-size: 4em;
-            margin-bottom: 30px;
+            font-size: clamp(2em, 8vw, 4em);
+            margin-bottom: 20px;
             text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
             animation: bounceInDown 1s ease-out;
-            letter-spacing: 2px;
+            letter-spacing: 1px;
+            word-spacing: 0.2em;
         }
 
         .title-content h2 {
-            font-size: 2.5em;
+            font-size: clamp(1.5em, 5vw, 2.5em);
             color: #1dd1a1;
-            margin-bottom: 40px;
+            margin-bottom: 30px;
             animation: flipInX 0.8s ease-out 0.3s both;
             text-shadow: 0 0 20px rgba(29, 209, 161, 0.3);
         }
 
         .divider {
-            width: 100px;
+            width: clamp(60px, 15vw, 100px);
             height: 4px;
             background: #1dd1a1;
-            margin: 30px auto;
+            margin: 20px auto;
             animation: expandWidth 0.8s ease-out 0.5s both;
             box-shadow: 0 0 15px rgba(29, 209, 161, 0.6);
         }
 
         .title-content p {
-            font-size: 1.3em;
+            font-size: clamp(1em, 3vw, 1.3em);
             color: #e0e0e0;
             animation: fadeInUp 1s ease-out 0.8s both;
-            letter-spacing: 1px;
+            letter-spacing: 0.5px;
         }
 
         /* Slide 2 - Overview */
         .overview-container {
             display: grid;
-            grid-template-columns: repeat(3, 1fr);
-            gap: 30px;
-            margin-bottom: 40px;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: clamp(15px, 3vw, 30px);
+            margin-bottom: 30px;
         }
 
         .overview-card {
             background: white;
             border: 2px solid #f0f0f0;
             border-radius: 15px;
-            padding: 30px;
+            padding: clamp(20px, 4vw, 30px);
             text-align: center;
             transition: all 0.3s ease;
             animation: zoomInUp 0.6s ease-out backwards;
             position: relative;
             overflow: hidden;
+            word-break: break-word;
         }
 
         .overview-card::before {
@@ -164,22 +190,26 @@
         .overview-card:nth-child(3)::before { animation-delay: 0.6s; }
 
         .overview-card:hover {
-            transform: translateY(-15px) rotate(-1deg);
+            transform: translateY(-10px) rotate(-1deg);
             box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2);
             border-color: #1dd1a1;
         }
 
+        .overview-card:active {
+            transform: translateY(-5px);
+        }
+
         .overview-icon {
-            font-size: 3em;
-            margin-bottom: 15px;
+            font-size: clamp(2em, 6vw, 3em);
+            margin-bottom: 10px;
             animation: bounceIn 1s infinite;
             display: inline-block;
         }
 
         .overview-card h3 {
             color: #0052cc;
-            font-size: 1.5em;
-            margin-bottom: 15px;
+            font-size: clamp(1.2em, 4vw, 1.5em);
+            margin-bottom: 10px;
             animation: slideInRight 0.6s ease-out backwards;
         }
 
@@ -187,14 +217,15 @@
             color: #555;
             line-height: 1.6;
             animation: fadeIn 0.8s ease-out backwards;
+            font-size: clamp(0.9em, 2.5vw, 1em);
         }
 
         .section-title {
             color: #0052cc;
-            font-size: 2.5em;
-            margin-bottom: 40px;
+            font-size: clamp(1.8em, 6vw, 2.5em);
+            margin-bottom: 30px;
             border-left: 5px solid #1dd1a1;
-            padding-left: 20px;
+            padding-left: clamp(10px, 3vw, 20px);
             animation: slideInLeft 0.8s ease-out;
             text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.05);
         }
@@ -380,14 +411,15 @@
         /* Pathway Timeline */
         .pathway-timeline {
             position: relative;
-            padding: 40px 0;
+            padding: clamp(20px, 4vw, 40px) 0;
         }
 
         .timeline-item {
             display: flex;
-            margin-bottom: 40px;
+            margin-bottom: clamp(20px, 3vw, 40px);
             opacity: 0;
             animation: slideInLeft 0.6s ease-out forwards;
+            flex-wrap: wrap;
         }
 
         .timeline-item:nth-child(1) { animation-delay: 0.2s; }
@@ -396,26 +428,32 @@
         .timeline-item:nth-child(4) { animation-delay: 0.8s; }
 
         .timeline-dot {
-            width: 50px;
-            height: 50px;
+            width: clamp(40px, 8vw, 50px);
+            height: clamp(40px, 8vw, 50px);
             background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
             border-radius: 50%;
-            margin-right: 30px;
+            margin-right: clamp(15px, 3vw, 30px);
             flex-shrink: 0;
             display: flex;
             align-items: center;
             justify-content: center;
             color: white;
             font-weight: bold;
-            font-size: 1.2em;
+            font-size: clamp(1em, 2vw, 1.2em);
             box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
             animation: glow 2s infinite;
         }
 
+        .timeline-content {
+            flex: 1;
+            min-width: 0;
+            word-break: break-word;
+        }
+
         .timeline-content h3 {
             color: #0052cc;
-            font-size: 1.3em;
-            margin-bottom: 10px;
+            font-size: clamp(1.1em, 3vw, 1.3em);
+            margin-bottom: 5px;
             animation: slideInRight 0.6s ease-out backwards;
         }
 
@@ -423,6 +461,7 @@
             color: #666;
             line-height: 1.6;
             animation: fadeIn 0.8s ease-out backwards;
+            font-size: clamp(0.85em, 2vw, 1em);
         }
 
         /* Response Pathway */
@@ -430,14 +469,14 @@
             display: flex;
             align-items: center;
             justify-content: space-between;
-            margin: 40px 0;
+            margin: clamp(20px, 3vw, 40px) 0;
             flex-wrap: wrap;
-            gap: 20px;
+            gap: clamp(10px, 2vw, 20px);
         }
 
         .pathway-step {
             flex: 1;
-            min-width: 150px;
+            min-width: clamp(120px, 20vw, 150px);
             text-align: center;
             opacity: 0;
             animation: zoomInUp 0.6s ease-out forwards;
@@ -455,16 +494,16 @@
         .pathway-step:nth-child(9) { animation-delay: 0.9s; }
 
         .step-circle {
-            width: 80px;
-            height: 80px;
+            width: clamp(60px, 12vw, 80px);
+            height: clamp(60px, 12vw, 80px);
             background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
             border-radius: 50%;
-            margin: 0 auto 15px;
+            margin: 0 auto clamp(10px, 2vw, 15px);
             display: flex;
             align-items: center;
             justify-content: center;
             color: white;
-            font-size: 2em;
+            font-size: clamp(1.5em, 4vw, 2em);
             box-shadow: 0 6px 20px rgba(102, 126, 234, 0.4);
             transition: all 0.3s ease;
             position: relative;
@@ -481,30 +520,35 @@
         }
 
         .pathway-step:hover .step-circle {
-            transform: scale(1.25) rotate(5deg);
-            box-shadow: 0 12px 40px rgba(102, 126, 234, 0.8);
-            animation: heartbeat 0.6s ease-out;
+            transform: scale(1.15) rotate(5deg);
+            box-shadow: 0 8px 30px rgba(102, 126, 234, 0.8);
+        }
+
+        .pathway-step:active .step-circle {
+            transform: scale(0.9);
         }
 
         .step-label {
             color: #333;
             font-weight: bold;
-            margin-bottom: 10px;
+            margin-bottom: clamp(5px, 1vw, 10px);
             animation: slideInUp 0.6s ease-out backwards;
+            font-size: clamp(0.9em, 2.5vw, 1em);
         }
 
         .step-description {
             color: #666;
-            font-size: 0.9em;
+            font-size: clamp(0.75em, 1.8vw, 0.9em);
             line-height: 1.4;
             animation: fadeIn 0.8s ease-out backwards;
         }
 
         .arrow {
             color: #1dd1a1;
-            font-size: 2em;
-            margin: 0 10px;
+            font-size: clamp(1.2em, 3vw, 2em);
+            margin: 0 clamp(5px, 1vw, 10px);
             animation: bounce 1.5s infinite;
+            flex-shrink: 0;
         }
 
         @keyframes bounce {
@@ -512,7 +556,7 @@
                 transform: translateX(0);
             }
             50% {
-                transform: translateX(10px);
+                transform: translateX(8px);
             }
         }
 
@@ -520,14 +564,15 @@
         .result-box {
             background: linear-gradient(135deg, #1dd1a1 0%, #10ac84 100%);
             color: white;
-            padding: 40px;
+            padding: clamp(25px, 4vw, 40px);
             border-radius: 15px;
-            margin-top: 30px;
+            margin-top: 20px;
             text-align: center;
-            animation: slideUp 0.8s ease-out 0.8s both;
+            animation: slideUp 0.8s ease-out 0.6s both;
             box-shadow: 0 10px 40px rgba(29, 209, 161, 0.3);
             position: relative;
             overflow: hidden;
+            word-break: break-word;
         }
 
         .result-box::before {
@@ -538,12 +583,12 @@
             width: 100%;
             height: 100%;
             background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
-            animation: shimmer 3s infinite 0.8s;
+            animation: shimmer 3s infinite 0.6s;
         }
 
         .result-box h3 {
-            font-size: 1.8em;
-            margin-bottom: 15px;
+            font-size: clamp(1.3em, 3.5vw, 1.8em);
+            margin-bottom: 10px;
             animation: slideDown 0.6s ease-out backwards;
             position: relative;
             z-index: 1;
@@ -552,41 +597,40 @@
         .result-box p {
             position: relative;
             z-index: 1;
+            font-size: clamp(0.95em, 2.5vw, 1.1em);
         }
 
         /* Comparison Table */
         .comparison-table {
             width: 100%;
             border-collapse: collapse;
-            margin-top: 30px;
+            margin-top: 20px;
             border-radius: 10px;
             overflow: hidden;
             animation: slideUp 0.8s ease-out;
+            font-size: clamp(0.8em, 2vw, 1em);
         }
 
         .comparison-table th {
             background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
             color: white;
-            padding: 20px;
+            padding: clamp(10px, 2vw, 20px);
             text-align: left;
             font-weight: bold;
             animation: slideDown 0.6s ease-out;
+            font-size: clamp(0.85em, 2.2vw, 1em);
         }
 
         .comparison-table td {
-            padding: 15px 20px;
+            padding: clamp(10px, 2vw, 15px);
             border-bottom: 1px solid #eee;
             animation: fadeIn 0.6s ease-out;
             transition: all 0.3s ease;
+            word-break: break-word;
         }
 
         .comparison-table tr:hover {
             background: #f8f9ff;
-            transform: scale(1.02);
-        }
-
-        .comparison-table tr:hover td {
-            animation: pulse 0.6s ease-out;
         }
 
         .comparison-table tr:nth-child(even) {
@@ -596,33 +640,40 @@
         /* Navigation Controls */
         .controls {
             position: fixed;
-            bottom: 40px;
+            bottom: clamp(15px, 3vw, 40px);
             left: 50%;
             transform: translateX(-50%);
             display: flex;
-            gap: 20px;
+            gap: clamp(10px, 2vw, 20px);
             align-items: center;
             z-index: 1000;
             animation: slideUp 0.6s ease-out;
+            background: rgba(255, 255, 255, 0.95);
+            padding: clamp(8px, 2vw, 15px);
+            border-radius: 50px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
+            backdrop-filter: blur(10px);
         }
 
         .nav-button {
             background: white;
             border: none;
-            width: 50px;
-            height: 50px;
+            width: clamp(40px, 8vw, 50px);
+            height: clamp(40px, 8vw, 50px);
             border-radius: 50%;
             cursor: pointer;
-            font-size: 1.5em;
+            font-size: clamp(1.2em, 3vw, 1.5em);
             display: flex;
             align-items: center;
             justify-content: center;
             transition: all 0.3s ease;
-            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
             color: #667eea;
             font-weight: bold;
             position: relative;
             overflow: hidden;
+            -webkit-user-select: none;
+            user-select: none;
         }
 
         .nav-button::before {
@@ -641,138 +692,223 @@
         .nav-button:hover {
             background: #667eea;
             color: white;
-            transform: scale(1.15);
-            box-shadow: 0 8px 25px rgba(102, 126, 234, 0.4);
-        }
-
-        .nav-button:hover::before {
-            width: 100px;
-            height: 100px;
+            transform: scale(1.1);
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
         }
 
         .nav-button:active {
-            transform: scale(0.9);
+            transform: scale(0.85);
+        }
+
+        .nav-button:hover::before {
+            width: 80px;
+            height: 80px;
         }
 
         .slide-counter {
-            color: white;
+            color: #667eea;
             font-weight: bold;
-            font-size: 1.2em;
-            min-width: 100px;
+            font-size: clamp(0.9em, 2vw, 1.2em);
+            min-width: clamp(70px, 15vw, 100px);
             text-align: center;
             animation: pulse 2s infinite;
         }
 
-        /* Responsive */
+        /* Mobile Optimizations */
         @media (max-width: 768px) {
             .slide {
-                padding: 40px 20px;
+                padding: clamp(20px, 5vw, 40px);
+                border-radius: 0;
             }
 
             .title-content h1 {
-                font-size: 2.5em;
+                font-size: clamp(1.8em, 7vw, 3em);
+                margin-bottom: 15px;
             }
 
             .title-content h2 {
-                font-size: 1.8em;
+                font-size: clamp(1.3em, 4.5vw, 2em);
+                margin-bottom: 20px;
             }
 
             .overview-container {
                 grid-template-columns: 1fr;
+                gap: clamp(10px, 2vw, 20px);
             }
 
             .section-title {
-                font-size: 1.8em;
-            }
-
-            .comparison-table {
-                font-size: 0.9em;
-            }
-
-            .comparison-table td,
-            .comparison-table th {
-                padding: 10px;
+                font-size: clamp(1.5em, 5vw, 2em);
+                margin-bottom: 20px;
+                padding-left: clamp(8px, 2vw, 15px);
             }
 
             .response-pathway {
                 flex-direction: column;
+                margin: clamp(15px, 2vw, 30px) 0;
             }
 
             .arrow {
                 transform: rotate(90deg);
+                margin: clamp(8px, 1vw, 15px) 0;
+            }
+
+            .step-circle {
+                width: clamp(50px, 10vw, 70px);
+                height: clamp(50px, 10vw, 70px);
+                font-size: clamp(1.2em, 3vw, 1.8em);
+                margin-bottom: clamp(8px, 1.5vw, 12px);
+            }
+
+            .pathway-timeline {
+                padding: clamp(15px, 2vw, 30px) 0;
+            }
+
+            .timeline-item {
+                margin-bottom: clamp(15px, 2vw, 30px);
+            }
+
+            .timeline-dot {
+                width: clamp(35px, 7vw, 45px);
+                height: clamp(35px, 7vw, 45px);
+                margin-right: clamp(12px, 2vw, 20px);
+                font-size: clamp(0.9em, 1.8vw, 1em);
+            }
+
+            .timeline-content h3 {
+                font-size: clamp(1em, 2.8vw, 1.2em);
+                margin-bottom: 5px;
+            }
+
+            .timeline-content p {
+                font-size: clamp(0.85em, 2vw, 0.95em);
+            }
+
+            .comparison-table th,
+            .comparison-table td {
+                padding: clamp(8px, 1.5vw, 12px);
+                font-size: clamp(0.7em, 1.8vw, 0.9em);
+            }
+
+            .controls {
+                bottom: clamp(10px, 2vw, 25px);
+                gap: clamp(8px, 1.5vw, 12px);
+                padding: clamp(6px, 1.5vw, 12px);
+            }
+
+            .nav-button {
+                width: clamp(35px, 7vw, 45px);
+                height: clamp(35px, 7vw, 45px);
+                font-size: clamp(1em, 2.5vw, 1.3em);
+            }
+
+            .slide-counter {
+                font-size: clamp(0.75em, 1.8vw, 1em);
+                min-width: clamp(60px, 12vw, 80px);
             }
         }
 
-        /* Special Animations */
-        .highlight {
-            background: linear-gradient(120deg, #ffd89b 0%, #19547b 100%);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            background-clip: text;
-            font-weight: bold;
-            position: relative;
-            display: inline-block;
-        }
-
-        .highlight::after {
-            content: '';
-            position: absolute;
-            bottom: -2px;
-            left: 0;
-            width: 0;
-            height: 2px;
-            background: linear-gradient(120deg, #ffd89b 0%, #19547b 100%);
-            animation: expandWidth 0.6s ease-out forwards;
-        }
-
-        .checkmark {
-            color: #1dd1a1;
-            font-weight: bold;
-            margin-right: 10px;
-            display: inline-block;
-            animation: rotate 0.6s ease-out;
-        }
-
-        /* Intro Card Animation */
-        .intro-card {
-            animation: slideUp 0.8s ease-out, glow 2s infinite 0.8s !important;
-        }
-
-        .intro-card::before {
-            content: '';
-            position: absolute;
-            top: 0;
-            left: -100%;
-            width: 100%;
-            height: 100%;
-            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.1), transparent);
-            animation: shimmer 3s ease-out forwards 0.8s;
-            border-radius: 20px;
-        }
-
-        @keyframes slideInUp {
-            0% {
-                opacity: 0;
-                transform: translateY(30px);
+        @media (max-width: 480px) {
+            .slide {
+                padding: clamp(15px, 4vw, 25px);
             }
-            100% {
-                opacity: 1;
-                transform: translateY(0);
+
+            .title-content {
+                padding: 10px;
+            }
+
+            .divider {
+                margin: 15px auto;
+            }
+
+            .overview-icon {
+                font-size: clamp(1.8em, 5vw, 2.5em);
+                margin-bottom: 8px;
+            }
+
+            .result-box {
+                padding: clamp(15px, 3vw, 25px);
+                margin-top: 15px;
+            }
+
+            .result-box h3 {
+                font-size: clamp(1.1em, 3vw, 1.5em);
+            }
+
+            .step-circle {
+                font-size: clamp(1em, 2.5vw, 1.5em);
+            }
+
+            .arrow {
+                font-size: clamp(1em, 2.5vw, 1.5em);
+                margin: 5px 0;
+            }
+
+            .controls {
+                width: calc(100% - 20px);
+                max-width: 320px;
             }
         }
 
-        /* Floating animation */
-        @keyframes floating {
-            0%, 100% {
-                transform: translateY(0px);
+        /* Landscape Mode */
+        @media (max-height: 500px) {
+            .slide {
+                padding: clamp(20px, 2vh, 30px);
+                justify-content: flex-start;
+                padding-top: clamp(15px, 3vh, 25px);
             }
-            50% {
-                transform: translateY(-10px);
+
+            .controls {
+                bottom: clamp(5px, 1vh, 15px);
+            }
+
+            .section-title {
+                margin-bottom: clamp(15px, 2vh, 25px);
+            }
+
+            .overview-container {
+                gap: clamp(8px, 1.5vh, 15px);
             }
         }
 
-        .floating {
-            animation: floating 3s ease-in-out infinite;
+        /* High DPI Screen Support */
+        @media (-webkit-min-device-pixel-ratio: 2), (min-resolution: 192dpi) {
+            .slide {
+                box-shadow: 0 20px 60px rgba(0, 0, 0, 0.2);
+            }
+        }
+
+        /* Prevent zoom on double tap */
+        input, button {
+            font-size: 16px !important;
+        }
+
+        /* Smooth scrolling */
+        .slide {
+            scroll-behavior: smooth;
+        }
+
+        /* Text Selection for readability */
+        .timeline-content h3,
+        .timeline-content p,
+        .step-label,
+        .step-description,
+        .overview-card h3,
+        .overview-card p {
+            -webkit-user-select: text;
+            user-select: text;
+        }
+
+        /* Loading optimization */
+        .presentation {
+            background-attachment: fixed;
+        }
+
+        /* Screen orientation lock */
+        @supports (width: 100dvw) {
+            html, body {
+                width: 100dvw;
+                height: 100dvh;
+            }
         }
     </style>
 </head>
@@ -792,17 +928,17 @@
         <div class="slide">
             <h2 class="section-title">INTRODUCTION</h2>
             
-            <div style="max-width: 900px; margin: 0 auto;">
+            <div style="max-width: 900px; margin: 0 auto; width: 100%;">
                 <!-- Main Definition -->
-                <div class="intro-card" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 40px; border-radius: 20px; margin-bottom: 50px; text-align: center; box-shadow: 0 15px 40px rgba(102, 126, 234, 0.3); position: relative; overflow: hidden;">
-                    <div style="font-size: 3em; margin-bottom: 20px; animation: heartbeat 1.2s infinite; position: relative; z-index: 1;">🫀</div>
-                    <p style="font-size: 1.6em; line-height: 1.5; margin-bottom: 10px; position: relative; z-index: 1; animation: slideUp 0.8s ease-out;">
+                <div class="intro-card" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: clamp(20px, 4vw, 40px); border-radius: 15px; margin-bottom: clamp(30px, 5vw, 50px); text-align: center; box-shadow: 0 15px 40px rgba(102, 126, 234, 0.3); position: relative; overflow: hidden;">
+                    <div style="font-size: clamp(2em, 5vw, 3em); margin-bottom: 15px; animation: heartbeat 1.2s infinite; position: relative; z-index: 1;">🫀</div>
+                    <p style="font-size: clamp(1.2em, 3.5vw, 1.6em); line-height: 1.5; margin-bottom: 10px; position: relative; z-index: 1; animation: slideUp 0.8s ease-out; word-break: break-word;">
                         Baroreceptors are <span style="background: rgba(255,255,255,0.2); padding: 4px 12px; border-radius: 8px; display: inline-block;">pressure-sensitive stretch receptors</span> that regulate arterial blood pressure.
                     </p>
                 </div>
 
                 <!-- Key Points -->
-                <div class="overview-container" style="grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 30px;">
+                <div class="overview-container">
                     
                     <!-- Location -->
                     <div class="overview-card" style="animation-delay: 0.2s;">
@@ -824,8 +960,8 @@
                 </div>
             </div>
 
-            <div style="text-align: center; margin-top: 60px;">
-                <p style="color: #666; font-size: 1.1em; font-style: italic; animation: fadeInUp 1s ease-out;">
+            <div style="text-align: center; margin-top: clamp(30px, 5vw, 60px);">
+                <p style="color: #666; font-size: clamp(0.95em, 2.5vw, 1.1em); font-style: italic; animation: fadeInUp 1s ease-out;">
                     "Baroreceptors act as the body's rapid-response system for maintaining blood pressure stability."
                 </p>
             </div>
@@ -880,7 +1016,7 @@
             </div>
             <div class="result-box">
                 <h3>🛡️ The Buffer Nerves</h3>
-                <p style="font-size: 1.1em; margin-top: 15px; position: relative; z-index: 1;">Both CN IX and CN X are termed "<span class="highlight">Buffer Nerves</span>".</p>
+                <p style="font-size: clamp(0.95em, 2.5vw, 1.1em); margin-top: 10px; position: relative; z-index: 1;">Both CN IX and CN X are termed "<span class="highlight">Buffer Nerves</span>".</p>
             </div>
         </div>
 
@@ -909,7 +1045,7 @@
         <!-- Slide 6: Response to Increased BP -->
         <div class="slide">
             <h2 class="section-title">RESPONSE TO INCREASED BP</h2>
-            <div class="response-pathway" style="margin: 50px 0;">
+            <div class="response-pathway" style="margin: clamp(30px, 4vw, 50px) 0;">
                 <div class="pathway-step">
                     <div class="step-circle">↑</div>
                     <div class="step-label">Increased BP</div>
@@ -940,18 +1076,18 @@
                     <div class="step-description">Parasympathetic ↑</div>
                 </div>
             </div>
-            <div class="result-box" style="display: flex; justify-content: space-around; align-items: center;">
+            <div class="result-box" style="display: flex; flex-direction: column; gap: clamp(10px, 2vw, 20px); align-items: center;">
                 <div>
                     <h3>❤️ Heart Rate</h3>
-                    <p style="font-size: 1.3em; margin-top: 10px;">↓ DECREASES</p>
+                    <p style="font-size: clamp(1em, 2.5vw, 1.3em); margin-top: 8px;">↓ DECREASES</p>
                 </div>
                 <div>
                     <h3>↔️ Vasodilation</h3>
-                    <p style="font-size: 1.3em; margin-top: 10px;">OCCURS</p>
+                    <p style="font-size: clamp(1em, 2.5vw, 1.3em); margin-top: 8px;">OCCURS</p>
                 </div>
                 <div>
                     <h3>⬇️ BP RETURNS TO NORMAL</h3>
-                    <p style="font-size: 1.1em; margin-top: 10px;">Homeostasis Restored</p>
+                    <p style="font-size: clamp(0.9em, 2.2vw, 1.1em); margin-top: 8px;">Homeostasis Restored</p>
                 </div>
             </div>
         </div>
@@ -959,7 +1095,7 @@
         <!-- Slide 7: Response to Decreased BP -->
         <div class="slide">
             <h2 class="section-title">RESPONSE TO DECREASED BP</h2>
-            <div class="response-pathway" style="margin: 50px 0;">
+            <div class="response-pathway" style="margin: clamp(30px, 4vw, 50px) 0;">
                 <div class="pathway-step">
                     <div class="step-circle">↓</div>
                     <div class="step-label">Decreased BP</div>
@@ -990,51 +1126,51 @@
                     <div class="step-description">Parasympathetic ↓</div>
                 </div>
             </div>
-            <div class="result-box" style="display: flex; justify-content: space-around; align-items: center;">
+            <div class="result-box" style="display: flex; flex-direction: column; gap: clamp(10px, 2vw, 20px); align-items: center;">
                 <div>
                     <h3>❤️ Heart Rate</h3>
-                    <p style="font-size: 1.3em; margin-top: 10px;">↑ INCREASES</p>
+                    <p style="font-size: clamp(1em, 2.5vw, 1.3em); margin-top: 8px;">↑ INCREASES</p>
                 </div>
                 <div>
                     <h3>↔️ Vasoconstriction</h3>
-                    <p style="font-size: 1.3em; margin-top: 10px;">OCCURS</p>
+                    <p style="font-size: clamp(1em, 2.5vw, 1.3em); margin-top: 8px;">OCCURS</p>
                 </div>
                 <div>
                     <h3>⬆️ BP RETURNS TO NORMAL</h3>
-                    <p style="font-size: 1.1em; margin-top: 10px;">Homeostasis Restored</p>
+                    <p style="font-size: clamp(0.9em, 2.2vw, 1.1em); margin-top: 8px;">Homeostasis Restored</p>
                 </div>
             </div>
         </div>
 
-        <!-- Slide 9: Physiological Significance -->
+        <!-- Slide 8: Physiological Significance -->
         <div class="slide">
             <h2 class="section-title">PHYSIOLOGICAL SIGNIFICANCE</h2>
-            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 50px; margin-top: 60px;">
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: clamp(20px, 4vw, 50px); margin-top: clamp(30px, 5vw, 60px);">
                 <div>
-                    <div style="text-align: center; margin-bottom: 40px;">
-                        <div style="font-size: 4em; color: #667eea; font-weight: bold; margin-bottom: 20px; animation: bounceIn 1s infinite;">60-180</div>
-                        <p style="color: #1dd1a1; font-size: 1.3em; font-weight: bold; animation: slideUp 0.8s ease-out;">MMHG SENSITIVITY</p>
-                        <p style="color: #666; font-size: 1.1em; margin-top: 20px; animation: fadeInUp 1s ease-out;">The reflex is most sensitive at <span class="highlight">normal mean pressure</span> (approx. 100 mmHg).</p>
+                    <div style="text-align: center; margin-bottom: clamp(20px, 3vw, 40px);">
+                        <div style="font-size: clamp(2.5em, 8vw, 4em); color: #667eea; font-weight: bold; margin-bottom: 15px; animation: bounceIn 1s infinite;">60-180</div>
+                        <p style="color: #1dd1a1; font-size: clamp(1.1em, 3vw, 1.3em); font-weight: bold; animation: slideUp 0.8s ease-out;">MMHG SENSITIVITY</p>
+                        <p style="color: #666; font-size: clamp(0.9em, 2.3vw, 1.1em); margin-top: 15px; animation: fadeInUp 1s ease-out;">The reflex is most sensitive at <span class="highlight">normal mean pressure</span> (approx. 100 mmHg).</p>
                     </div>
                 </div>
-                <div style="background: white; border-left: 5px solid #1dd1a1; padding: 30px; border-radius: 10px; animation: slideInRight 0.8s ease-out;">
-                    <h3 style="color: #0052cc; margin-bottom: 20px; animation: slideDown 0.6s ease-out;">🛡️ Why it Matters</h3>
-                    <ul style="list-style: none; line-height: 2;">
-                        <li style="animation: slideInLeft 0.6s ease-out 0.2s both;"><span class="checkmark">✓</span>Postural changes.</li>
-                        <li style="animation: slideInLeft 0.6s ease-out 0.4s both;"><span class="checkmark">✓</span>Exercise.</li>
-                        <li style="animation: slideInLeft 0.6s ease-out 0.6s both;"><span class="checkmark">✓</span>Blood loss compensation</li>
+                <div style="background: white; border-left: 5px solid #1dd1a1; padding: clamp(15px, 3vw, 30px); border-radius: 10px; animation: slideInRight 0.8s ease-out;">
+                    <h3 style="color: #0052cc; margin-bottom: clamp(15px, 2vw, 20px); animation: slideDown 0.6s ease-out; font-size: clamp(1.1em, 3vw, 1.3em);">🛡️ Why it Matters</h3>
+                    <ul style="list-style: none; line-height: 1.8;">
+                        <li style="animation: slideInLeft 0.6s ease-out 0.2s both; font-size: clamp(0.9em, 2.2vw, 1em);"><span class="checkmark">✓</span>Postural changes.</li>
+                        <li style="animation: slideInLeft 0.6s ease-out 0.4s both; font-size: clamp(0.9em, 2.2vw, 1em);"><span class="checkmark">✓</span>Exercise.</li>
+                        <li style="animation: slideInLeft 0.6s ease-out 0.6s both; font-size: clamp(0.9em, 2.2vw, 1em);"><span class="checkmark">✓</span>Blood loss compensation</li>
                     </ul>
                 </div>
             </div>
         </div>
 
-        <!-- Slide 10: Thank You -->
+        <!-- Slide 9: Thank You -->
         <div class="slide">
-            <div style="text-align: center; padding: 80px 40px; animation: fadeInUp 1s ease-out;">
-                <h1 style="font-size: 3.5em; color: #0052cc; margin-bottom: 50px; animation: bounceInDown 1s ease-out;">THANK YOU 🙏</h1>
-                <div style="background: white; border-left: 5px solid #1dd1a1; padding: 40px; border-radius: 10px; display: inline-block; animation: zoomInUp 0.8s ease-out 0.3s both; box-shadow: 0 10px 40px rgba(0,0,0,0.1);">
-                    <p style="color: #333; font-size: 1.1em; margin-bottom: 10px;"><strong>Sino-Aortic Mechanism Seminar</strong></p>
-                    <p style="color: #666;">Medical Physiology Department</p>
+            <div style="text-align: center; padding: clamp(30px, 5vw, 80px) clamp(15px, 3vw, 40px); animation: fadeInUp 1s ease-out;">
+                <h1 style="font-size: clamp(2.5em, 7vw, 3.5em); color: #0052cc; margin-bottom: clamp(30px, 5vw, 50px); animation: bounceInDown 1s ease-out;">THANK YOU 🙏</h1>
+                <div style="background: white; border-left: 5px solid #1dd1a1; padding: clamp(20px, 3vw, 40px); border-radius: 10px; display: inline-block; animation: zoomInUp 0.8s ease-out 0.3s both; box-shadow: 0 10px 40px rgba(0,0,0,0.1); max-width: 90vw;">
+                    <p style="color: #333; font-size: clamp(1em, 2.5vw, 1.1em); margin-bottom: 10px;"><strong>Sino-Aortic Mechanism Seminar</strong></p>
+                    <p style="color: #666; font-size: clamp(0.9em, 2.2vw, 1em);">Medical Physiology Department</p>
                 </div>
             </div>
         </div>
@@ -1042,15 +1178,22 @@
 
     <!-- Navigation Controls -->
     <div class="controls">
-        <button class="nav-button" id="prevBtn">❮</button>
-        <span class="slide-counter"><span id="currentSlide">1</span> / <span id="totalSlides">10</span></span>
-        <button class="nav-button" id="nextBtn">❯</button>
+        <button class="nav-button" id="prevBtn" title="Previous Slide">❮</button>
+        <span class="slide-counter"><span id="currentSlide">1</span>/<span id="totalSlides">9</span></span>
+        <button class="nav-button" id="nextBtn" title="Next Slide">❯</button>
     </div>
 
     <script>
         let currentSlide = 0;
         const slides = document.querySelectorAll('.slide');
         const totalSlides = slides.length;
+
+        // Prevent pinch zoom
+        document.addEventListener('touchmove', function(event) {
+            if (event.touches.length > 1) {
+                event.preventDefault();
+            }
+        }, { passive: false });
 
         // Update total slides count
         document.getElementById('totalSlides').textContent = totalSlides;
@@ -1066,6 +1209,9 @@
 
             // Update counter
             document.getElementById('currentSlide').textContent = currentSlide + 1;
+
+            // Scroll to top
+            slides[currentSlide].scrollTop = 0;
         }
 
         function nextSlide() {
@@ -1091,6 +1237,10 @@
         document.addEventListener('keydown', (e) => {
             if (e.key === 'ArrowRight') nextSlide();
             if (e.key === 'ArrowLeft') prevSlide();
+            if (e.key === ' ') {
+                e.preventDefault();
+                nextSlide();
+            }
         });
 
         // Initialize
@@ -1099,20 +1249,47 @@
         // Add touch support for mobile
         let touchStartX = 0;
         let touchEndX = 0;
+        let touchStartY = 0;
+        let touchEndY = 0;
 
         document.addEventListener('touchstart', (e) => {
             touchStartX = e.changedTouches[0].screenX;
-        });
+            touchStartY = e.changedTouches[0].screenY;
+        }, { passive: true });
 
         document.addEventListener('touchend', (e) => {
             touchEndX = e.changedTouches[0].screenX;
+            touchEndY = e.changedTouches[0].screenY;
             handleSwipe();
-        });
+        }, { passive: true });
 
         function handleSwipe() {
-            if (touchEndX < touchStartX - 50) nextSlide();
-            if (touchEndX > touchStartX + 50) prevSlide();
+            const diffX = touchStartX - touchEndX;
+            const diffY = touchStartY - touchEndY;
+
+            // Only consider horizontal swipes (ignore vertical scrolling)
+            if (Math.abs(diffX) > Math.abs(diffY)) {
+                if (diffX > 50) nextSlide();        // Swipe left
+                if (diffX < -50) prevSlide();       // Swipe right
+            }
         }
+
+        // Handle orientation change
+        window.addEventListener('orientationchange', () => {
+            setTimeout(() => {
+                slides[currentSlide].scrollTop = 0;
+            }, 500);
+        });
+
+        // Prevent double-tap zoom
+        let lastTouchEnd = 0;
+        document.addEventListener('touchend', function(event) {
+            const now = Date.now();
+            if (now - lastTouchEnd <= 300) {
+                event.preventDefault();
+            }
+            lastTouchEnd = now;
+        }, false);
     </script>
 </body>
 </html>
