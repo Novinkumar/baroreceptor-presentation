@@ -1,0 +1,1118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Baroreceptor Mechanism - Interactive Presentation</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            overflow: hidden;
+        }
+
+        .presentation {
+            width: 100%;
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+        }
+
+        .slide {
+            width: 90%;
+            max-width: 1200px;
+            height: 90vh;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            padding: 60px;
+            opacity: 0;
+            transform: translateX(100px) scale(0.9);
+            transition: all 0.8s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+            display: none;
+            position: absolute;
+            overflow-y: auto;
+        }
+
+        .slide.active {
+            opacity: 1;
+            transform: translateX(0) scale(1);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .slide.prev {
+            transform: translateX(-100px) scale(0.9);
+        }
+
+        /* Slide 1 - Title Slide */
+        .slide-title {
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            color: white;
+            text-align: center;
+            justify-content: center !important;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .slide-title::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.1), transparent);
+            animation: shimmer 3s infinite;
+        }
+
+        @keyframes shimmer {
+            0% { left: -100%; }
+            100% { left: 100%; }
+        }
+
+        .title-content {
+            animation: fadeInUp 1s ease-out;
+            position: relative;
+            z-index: 1;
+        }
+
+        .title-content h1 {
+            font-size: 4em;
+            margin-bottom: 30px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+            animation: bounceInDown 1s ease-out;
+            letter-spacing: 2px;
+        }
+
+        .title-content h2 {
+            font-size: 2.5em;
+            color: #1dd1a1;
+            margin-bottom: 40px;
+            animation: flipInX 0.8s ease-out 0.3s both;
+            text-shadow: 0 0 20px rgba(29, 209, 161, 0.3);
+        }
+
+        .divider {
+            width: 100px;
+            height: 4px;
+            background: #1dd1a1;
+            margin: 30px auto;
+            animation: expandWidth 0.8s ease-out 0.5s both;
+            box-shadow: 0 0 15px rgba(29, 209, 161, 0.6);
+        }
+
+        .title-content p {
+            font-size: 1.3em;
+            color: #e0e0e0;
+            animation: fadeInUp 1s ease-out 0.8s both;
+            letter-spacing: 1px;
+        }
+
+        /* Slide 2 - Overview */
+        .overview-container {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 30px;
+            margin-bottom: 40px;
+        }
+
+        .overview-card {
+            background: white;
+            border: 2px solid #f0f0f0;
+            border-radius: 15px;
+            padding: 30px;
+            text-align: center;
+            transition: all 0.3s ease;
+            animation: zoomInUp 0.6s ease-out backwards;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .overview-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(29, 209, 161, 0.1), transparent);
+            animation: slideShine 0.6s ease-out forwards;
+        }
+
+        @keyframes slideShine {
+            0% { left: -100%; }
+            100% { left: 100%; }
+        }
+
+        .overview-card:nth-child(1) { animation-delay: 0.2s; }
+        .overview-card:nth-child(2) { animation-delay: 0.4s; }
+        .overview-card:nth-child(3) { animation-delay: 0.6s; }
+
+        .overview-card:nth-child(1)::before { animation-delay: 0.2s; }
+        .overview-card:nth-child(2)::before { animation-delay: 0.4s; }
+        .overview-card:nth-child(3)::before { animation-delay: 0.6s; }
+
+        .overview-card:hover {
+            transform: translateY(-15px) rotate(-1deg);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2);
+            border-color: #1dd1a1;
+        }
+
+        .overview-icon {
+            font-size: 3em;
+            margin-bottom: 15px;
+            animation: bounceIn 1s infinite;
+            display: inline-block;
+        }
+
+        .overview-card h3 {
+            color: #0052cc;
+            font-size: 1.5em;
+            margin-bottom: 15px;
+            animation: slideInRight 0.6s ease-out backwards;
+        }
+
+        .overview-card p {
+            color: #555;
+            line-height: 1.6;
+            animation: fadeIn 0.8s ease-out backwards;
+        }
+
+        .section-title {
+            color: #0052cc;
+            font-size: 2.5em;
+            margin-bottom: 40px;
+            border-left: 5px solid #1dd1a1;
+            padding-left: 20px;
+            animation: slideInLeft 0.8s ease-out;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.05);
+        }
+
+        /* Enhanced Animation Keyframes */
+        @keyframes bounceInDown {
+            0% {
+                opacity: 0;
+                transform: translateY(-60px);
+            }
+            50% {
+                opacity: 1;
+                transform: translateY(10px);
+            }
+            100% {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes flipInX {
+            0% {
+                opacity: 0;
+                transform: perspective(400px) rotateY(90deg);
+            }
+            100% {
+                opacity: 1;
+                transform: perspective(400px) rotateY(0deg);
+            }
+        }
+
+        @keyframes zoomInUp {
+            0% {
+                opacity: 0;
+                transform: scale(0.3) translateY(40px);
+            }
+            100% {
+                opacity: 1;
+                transform: scale(1) translateY(0);
+            }
+        }
+
+        @keyframes slideInLeft {
+            0% {
+                opacity: 0;
+                transform: translateX(-60px);
+            }
+            100% {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        @keyframes slideInRight {
+            0% {
+                opacity: 0;
+                transform: translateX(30px);
+            }
+            100% {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes slideRight {
+            from {
+                opacity: 0;
+                transform: translateX(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        @keyframes expandWidth {
+            from {
+                width: 0;
+            }
+            to {
+                width: 100px;
+            }
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+            to {
+                opacity: 1;
+            }
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes bounceIn {
+            0%, 100% {
+                transform: scale(1);
+            }
+            25% {
+                transform: scale(1.2);
+            }
+            50% {
+                transform: scale(0.95);
+            }
+            75% {
+                transform: scale(1.1);
+            }
+        }
+
+        @keyframes heartbeat {
+            0%, 100% {
+                transform: scale(1);
+            }
+            25% {
+                transform: scale(1.3);
+            }
+            50% {
+                transform: scale(1);
+            }
+        }
+
+        @keyframes pulse {
+            0%, 100% {
+                transform: scale(1);
+                opacity: 1;
+            }
+            50% {
+                transform: scale(1.15);
+                opacity: 0.8;
+            }
+        }
+
+        @keyframes glow {
+            0%, 100% {
+                box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+            }
+            50% {
+                box-shadow: 0 4px 25px rgba(102, 126, 234, 0.8);
+            }
+        }
+
+        @keyframes rotate {
+            0% {
+                transform: rotate(0deg);
+            }
+            100% {
+                transform: rotate(360deg);
+            }
+        }
+
+        /* Pathway Timeline */
+        .pathway-timeline {
+            position: relative;
+            padding: 40px 0;
+        }
+
+        .timeline-item {
+            display: flex;
+            margin-bottom: 40px;
+            opacity: 0;
+            animation: slideInLeft 0.6s ease-out forwards;
+        }
+
+        .timeline-item:nth-child(1) { animation-delay: 0.2s; }
+        .timeline-item:nth-child(2) { animation-delay: 0.4s; }
+        .timeline-item:nth-child(3) { animation-delay: 0.6s; }
+        .timeline-item:nth-child(4) { animation-delay: 0.8s; }
+
+        .timeline-dot {
+            width: 50px;
+            height: 50px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 50%;
+            margin-right: 30px;
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            font-size: 1.2em;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+            animation: glow 2s infinite;
+        }
+
+        .timeline-content h3 {
+            color: #0052cc;
+            font-size: 1.3em;
+            margin-bottom: 10px;
+            animation: slideInRight 0.6s ease-out backwards;
+        }
+
+        .timeline-content p {
+            color: #666;
+            line-height: 1.6;
+            animation: fadeIn 0.8s ease-out backwards;
+        }
+
+        /* Response Pathway */
+        .response-pathway {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin: 40px 0;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+
+        .pathway-step {
+            flex: 1;
+            min-width: 150px;
+            text-align: center;
+            opacity: 0;
+            animation: zoomInUp 0.6s ease-out forwards;
+            transform-origin: center;
+        }
+
+        .pathway-step:nth-child(1) { animation-delay: 0.1s; }
+        .pathway-step:nth-child(2) { animation-delay: 0.2s; }
+        .pathway-step:nth-child(3) { animation-delay: 0.3s; }
+        .pathway-step:nth-child(4) { animation-delay: 0.4s; }
+        .pathway-step:nth-child(5) { animation-delay: 0.5s; }
+        .pathway-step:nth-child(6) { animation-delay: 0.6s; }
+        .pathway-step:nth-child(7) { animation-delay: 0.7s; }
+        .pathway-step:nth-child(8) { animation-delay: 0.8s; }
+        .pathway-step:nth-child(9) { animation-delay: 0.9s; }
+
+        .step-circle {
+            width: 80px;
+            height: 80px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 50%;
+            margin: 0 auto 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 2em;
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.4);
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .step-circle::before {
+            content: '';
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            background: linear-gradient(45deg, transparent, rgba(255,255,255,0.1), transparent);
+            animation: shimmer 2s infinite;
+        }
+
+        .pathway-step:hover .step-circle {
+            transform: scale(1.25) rotate(5deg);
+            box-shadow: 0 12px 40px rgba(102, 126, 234, 0.8);
+            animation: heartbeat 0.6s ease-out;
+        }
+
+        .step-label {
+            color: #333;
+            font-weight: bold;
+            margin-bottom: 10px;
+            animation: slideInUp 0.6s ease-out backwards;
+        }
+
+        .step-description {
+            color: #666;
+            font-size: 0.9em;
+            line-height: 1.4;
+            animation: fadeIn 0.8s ease-out backwards;
+        }
+
+        .arrow {
+            color: #1dd1a1;
+            font-size: 2em;
+            margin: 0 10px;
+            animation: bounce 1.5s infinite;
+        }
+
+        @keyframes bounce {
+            0%, 100% {
+                transform: translateX(0);
+            }
+            50% {
+                transform: translateX(10px);
+            }
+        }
+
+        /* Result Box */
+        .result-box {
+            background: linear-gradient(135deg, #1dd1a1 0%, #10ac84 100%);
+            color: white;
+            padding: 40px;
+            border-radius: 15px;
+            margin-top: 30px;
+            text-align: center;
+            animation: slideUp 0.8s ease-out 0.8s both;
+            box-shadow: 0 10px 40px rgba(29, 209, 161, 0.3);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .result-box::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+            animation: shimmer 3s infinite 0.8s;
+        }
+
+        .result-box h3 {
+            font-size: 1.8em;
+            margin-bottom: 15px;
+            animation: slideDown 0.6s ease-out backwards;
+            position: relative;
+            z-index: 1;
+        }
+
+        .result-box p {
+            position: relative;
+            z-index: 1;
+        }
+
+        /* Comparison Table */
+        .comparison-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 30px;
+            border-radius: 10px;
+            overflow: hidden;
+            animation: slideUp 0.8s ease-out;
+        }
+
+        .comparison-table th {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            text-align: left;
+            font-weight: bold;
+            animation: slideDown 0.6s ease-out;
+        }
+
+        .comparison-table td {
+            padding: 15px 20px;
+            border-bottom: 1px solid #eee;
+            animation: fadeIn 0.6s ease-out;
+            transition: all 0.3s ease;
+        }
+
+        .comparison-table tr:hover {
+            background: #f8f9ff;
+            transform: scale(1.02);
+        }
+
+        .comparison-table tr:hover td {
+            animation: pulse 0.6s ease-out;
+        }
+
+        .comparison-table tr:nth-child(even) {
+            background: #f5f5f5;
+        }
+
+        /* Navigation Controls */
+        .controls {
+            position: fixed;
+            bottom: 40px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            gap: 20px;
+            align-items: center;
+            z-index: 1000;
+            animation: slideUp 0.6s ease-out;
+        }
+
+        .nav-button {
+            background: white;
+            border: none;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 1.5em;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+            color: #667eea;
+            font-weight: bold;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .nav-button::before {
+            content: '';
+            position: absolute;
+            width: 0;
+            height: 0;
+            border-radius: 50%;
+            background: rgba(102, 126, 234, 0.1);
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            transition: width 0.6s, height 0.6s;
+        }
+
+        .nav-button:hover {
+            background: #667eea;
+            color: white;
+            transform: scale(1.15);
+            box-shadow: 0 8px 25px rgba(102, 126, 234, 0.4);
+        }
+
+        .nav-button:hover::before {
+            width: 100px;
+            height: 100px;
+        }
+
+        .nav-button:active {
+            transform: scale(0.9);
+        }
+
+        .slide-counter {
+            color: white;
+            font-weight: bold;
+            font-size: 1.2em;
+            min-width: 100px;
+            text-align: center;
+            animation: pulse 2s infinite;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .slide {
+                padding: 40px 20px;
+            }
+
+            .title-content h1 {
+                font-size: 2.5em;
+            }
+
+            .title-content h2 {
+                font-size: 1.8em;
+            }
+
+            .overview-container {
+                grid-template-columns: 1fr;
+            }
+
+            .section-title {
+                font-size: 1.8em;
+            }
+
+            .comparison-table {
+                font-size: 0.9em;
+            }
+
+            .comparison-table td,
+            .comparison-table th {
+                padding: 10px;
+            }
+
+            .response-pathway {
+                flex-direction: column;
+            }
+
+            .arrow {
+                transform: rotate(90deg);
+            }
+        }
+
+        /* Special Animations */
+        .highlight {
+            background: linear-gradient(120deg, #ffd89b 0%, #19547b 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            font-weight: bold;
+            position: relative;
+            display: inline-block;
+        }
+
+        .highlight::after {
+            content: '';
+            position: absolute;
+            bottom: -2px;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: linear-gradient(120deg, #ffd89b 0%, #19547b 100%);
+            animation: expandWidth 0.6s ease-out forwards;
+        }
+
+        .checkmark {
+            color: #1dd1a1;
+            font-weight: bold;
+            margin-right: 10px;
+            display: inline-block;
+            animation: rotate 0.6s ease-out;
+        }
+
+        /* Intro Card Animation */
+        .intro-card {
+            animation: slideUp 0.8s ease-out, glow 2s infinite 0.8s !important;
+        }
+
+        .intro-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.1), transparent);
+            animation: shimmer 3s ease-out forwards 0.8s;
+            border-radius: 20px;
+        }
+
+        @keyframes slideInUp {
+            0% {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            100% {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Floating animation */
+        @keyframes floating {
+            0%, 100% {
+                transform: translateY(0px);
+            }
+            50% {
+                transform: translateY(-10px);
+            }
+        }
+
+        .floating {
+            animation: floating 3s ease-in-out infinite;
+        }
+    </style>
+</head>
+<body>
+    <div class="presentation">
+        <!-- Slide 1: Title -->
+        <div class="slide slide-title active">
+            <div class="title-content">
+                <h1>🫀 Baroreceptor Mechanism</h1>
+                <div class="divider"></div>
+                <h2>Sino-Aortic Mechanism</h2>
+                <p>Physiology Seminar Series</p>
+            </div>
+        </div>
+
+        <!-- Slide 2: Introduction -->
+        <div class="slide">
+            <h2 class="section-title">INTRODUCTION</h2>
+            
+            <div style="max-width: 900px; margin: 0 auto;">
+                <!-- Main Definition -->
+                <div class="intro-card" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 40px; border-radius: 20px; margin-bottom: 50px; text-align: center; box-shadow: 0 15px 40px rgba(102, 126, 234, 0.3); position: relative; overflow: hidden;">
+                    <div style="font-size: 3em; margin-bottom: 20px; animation: heartbeat 1.2s infinite; position: relative; z-index: 1;">🫀</div>
+                    <p style="font-size: 1.6em; line-height: 1.5; margin-bottom: 10px; position: relative; z-index: 1; animation: slideUp 0.8s ease-out;">
+                        Baroreceptors are <span style="background: rgba(255,255,255,0.2); padding: 4px 12px; border-radius: 8px; display: inline-block;">pressure-sensitive stretch receptors</span> that regulate arterial blood pressure.
+                    </p>
+                </div>
+
+                <!-- Key Points -->
+                <div class="overview-container" style="grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 30px;">
+                    
+                    <!-- Location -->
+                    <div class="overview-card" style="animation-delay: 0.2s;">
+                        <div class="overview-icon" style="color: #667eea;">📍</div>
+                        <h3 style="color: #0052cc;">Location</h3>
+                        <p style="color: #555; line-height: 1.6;">
+                            Located in the <span class="highlight">carotid sinus</span> and <span class="highlight">aortic arch</span>.
+                        </p>
+                    </div>
+
+                    <!-- Function -->
+                    <div class="overview-card" style="animation-delay: 0.4s;">
+                        <div class="overview-icon" style="color: #1dd1a1;">⚡</div>
+                        <h3 style="color: #0052cc;">Function</h3>
+                        <p style="color: #555; line-height: 1.6;">
+                            Primarily involved in <span class="highlight">short-term</span> regulation of arterial blood pressure.
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <div style="text-align: center; margin-top: 60px;">
+                <p style="color: #666; font-size: 1.1em; font-style: italic; animation: fadeInUp 1s ease-out;">
+                    "Baroreceptors act as the body's rapid-response system for maintaining blood pressure stability."
+                </p>
+            </div>
+        </div>
+
+        <!-- Slide 3: Anatomy & Location -->
+        <div class="slide">
+            <h2 class="section-title">ANATOMY & LOCATION</h2>
+            <div class="pathway-timeline">
+                <div class="timeline-item">
+                    <div class="timeline-dot">1</div>
+                    <div class="timeline-content">
+                        <h3>🎯 Carotid Sinus</h3>
+                        <p>Dilation at the base of the <span class="highlight">Internal Carotid Artery</span>, just above the bifurcation.</p>
+                    </div>
+                </div>
+                <div class="timeline-item">
+                    <div class="timeline-dot">2</div>
+                    <div class="timeline-content">
+                        <h3>🎯 Aortic Arch</h3>
+                        <p>Receptors located within the wall of the <span class="highlight">Arch of Aorta</span>.</p>
+                    </div>
+                </div>
+                <div class="timeline-item">
+                    <div class="timeline-dot">3</div>
+                    <div class="timeline-content">
+                        <h3>🎯 Other Location</h3>
+                        <p>Wall of <span class="highlight">heart</span> and <span class="highlight">pulmonary circulation</span>.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 4: Afferent Pathways -->
+        <div class="slide">
+            <h2 class="section-title">AFFERENT PATHWAYS</h2>
+            <div class="pathway-timeline">
+                <div class="timeline-item">
+                    <div class="timeline-dot">✈️</div>
+                    <div class="timeline-content">
+                        <h3>Glossopharyngeal (CN IX)</h3>
+                        <p>Nerve fibers from the <span class="highlight">Carotid Sinus</span> travel via <span class="highlight">Hering's Nerve</span> to join the Glossopharyngeal nerve.</p>
+                    </div>
+                </div>
+                <div class="timeline-item">
+                    <div class="timeline-dot">✈️</div>
+                    <div class="timeline-content">
+                        <h3>Vagus Nerve (CN X)</h3>
+                        <p>Nerve fibers from the <span class="highlight">Aortic Arch</span> travel via the <span class="highlight">Aortic Depressor Nerve</span> to join the Vagus nerve.</p>
+                    </div>
+                </div>
+            </div>
+            <div class="result-box">
+                <h3>🛡️ The Buffer Nerves</h3>
+                <p style="font-size: 1.1em; margin-top: 15px; position: relative; z-index: 1;">Both CN IX and CN X are termed "<span class="highlight">Buffer Nerves</span>".</p>
+            </div>
+        </div>
+
+        <!-- Slide 5: Central Connections -->
+        <div class="slide">
+            <h2 class="section-title">Central Connections</h2>
+            <div class="pathway-timeline">
+                <div class="timeline-item">
+                    <div class="timeline-dot">1</div>
+                    <div class="timeline-content">
+                        <h3><span class="checkmark">✓</span>Impulses reach:</h3>
+                        <p>Nucleus tractus solitarius <span class="highlight">(NTS) in medulla</span>.</p>
+                    </div>
+                </div>
+                <div class="timeline-item">
+                    <div class="timeline-dot">2</div>
+                    <div class="timeline-content">
+                        <h3><span class="checkmark">✓</span>From NTS:</h3>
+                        <p>Inhibits vasomotor <span class="highlight">center (VMC)</span> (Vagal nuclei).</p>
+                        <p>Stimulates vagal <span class="highlight">nucleus</span></p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 6: Response to Increased BP -->
+        <div class="slide">
+            <h2 class="section-title">RESPONSE TO INCREASED BP</h2>
+            <div class="response-pathway" style="margin: 50px 0;">
+                <div class="pathway-step">
+                    <div class="step-circle">↑</div>
+                    <div class="step-label">Increased BP</div>
+                    <div class="step-description">Stretches vessel wall</div>
+                </div>
+                <div class="arrow">→</div>
+                <div class="pathway-step">
+                    <div class="step-circle">⚡</div>
+                    <div class="step-label">High Discharge</div>
+                    <div class="step-description">CN IX & X firing ↑</div>
+                </div>
+                <div class="arrow">→</div>
+                <div class="pathway-step">
+                    <div class="step-circle">🧠</div>
+                    <div class="step-label">NTS Activation</div>
+                    <div class="step-description">Medulla processes</div>
+                </div>
+                <div class="arrow">→</div>
+                <div class="pathway-step">
+                    <div class="step-circle">🛑</div>
+                    <div class="step-label">VMC Inhibition</div>
+                    <div class="step-description">Sympathetic ↓</div>
+                </div>
+                <div class="arrow">→</div>
+                <div class="pathway-step">
+                    <div class="step-circle">🫀</div>
+                    <div class="step-label">Vagal Stim</div>
+                    <div class="step-description">Parasympathetic ↑</div>
+                </div>
+            </div>
+            <div class="result-box" style="display: flex; justify-content: space-around; align-items: center;">
+                <div>
+                    <h3>❤️ Heart Rate</h3>
+                    <p style="font-size: 1.3em; margin-top: 10px;">↓ DECREASES</p>
+                </div>
+                <div>
+                    <h3>↔️ Vasodilation</h3>
+                    <p style="font-size: 1.3em; margin-top: 10px;">OCCURS</p>
+                </div>
+                <div>
+                    <h3>⬇️ BP RETURNS TO NORMAL</h3>
+                    <p style="font-size: 1.1em; margin-top: 10px;">Homeostasis Restored</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 7: Response to Decreased BP -->
+        <div class="slide">
+            <h2 class="section-title">RESPONSE TO DECREASED BP</h2>
+            <div class="response-pathway" style="margin: 50px 0;">
+                <div class="pathway-step">
+                    <div class="step-circle">↓</div>
+                    <div class="step-label">Decreased BP</div>
+                    <div class="step-description">Reduced stretch</div>
+                </div>
+                <div class="arrow">→</div>
+                <div class="pathway-step">
+                    <div class="step-circle">⚡</div>
+                    <div class="step-label">Low Discharge</div>
+                    <div class="step-description">CN IX & X firing ↓</div>
+                </div>
+                <div class="arrow">→</div>
+                <div class="pathway-step">
+                    <div class="step-circle">🧠</div>
+                    <div class="step-label">Reduced NTS</div>
+                    <div class="step-description">Less inhibition</div>
+                </div>
+                <div class="arrow">→</div>
+                <div class="pathway-step">
+                    <div class="step-circle">⚡</div>
+                    <div class="step-label">VMC Excitation</div>
+                    <div class="step-description">Sympathetic ↑</div>
+                </div>
+                <div class="arrow">→</div>
+                <div class="pathway-step">
+                    <div class="step-circle">🫀</div>
+                    <div class="step-label">Vagal Withdraw</div>
+                    <div class="step-description">Parasympathetic ↓</div>
+                </div>
+            </div>
+            <div class="result-box" style="display: flex; justify-content: space-around; align-items: center;">
+                <div>
+                    <h3>❤️ Heart Rate</h3>
+                    <p style="font-size: 1.3em; margin-top: 10px;">↑ INCREASES</p>
+                </div>
+                <div>
+                    <h3>↔️ Vasoconstriction</h3>
+                    <p style="font-size: 1.3em; margin-top: 10px;">OCCURS</p>
+                </div>
+                <div>
+                    <h3>⬆️ BP RETURNS TO NORMAL</h3>
+                    <p style="font-size: 1.1em; margin-top: 10px;">Homeostasis Restored</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 9: Physiological Significance -->
+        <div class="slide">
+            <h2 class="section-title">PHYSIOLOGICAL SIGNIFICANCE</h2>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 50px; margin-top: 60px;">
+                <div>
+                    <div style="text-align: center; margin-bottom: 40px;">
+                        <div style="font-size: 4em; color: #667eea; font-weight: bold; margin-bottom: 20px; animation: bounceIn 1s infinite;">60-180</div>
+                        <p style="color: #1dd1a1; font-size: 1.3em; font-weight: bold; animation: slideUp 0.8s ease-out;">MMHG SENSITIVITY</p>
+                        <p style="color: #666; font-size: 1.1em; margin-top: 20px; animation: fadeInUp 1s ease-out;">The reflex is most sensitive at <span class="highlight">normal mean pressure</span> (approx. 100 mmHg).</p>
+                    </div>
+                </div>
+                <div style="background: white; border-left: 5px solid #1dd1a1; padding: 30px; border-radius: 10px; animation: slideInRight 0.8s ease-out;">
+                    <h3 style="color: #0052cc; margin-bottom: 20px; animation: slideDown 0.6s ease-out;">🛡️ Why it Matters</h3>
+                    <ul style="list-style: none; line-height: 2;">
+                        <li style="animation: slideInLeft 0.6s ease-out 0.2s both;"><span class="checkmark">✓</span>Postural changes.</li>
+                        <li style="animation: slideInLeft 0.6s ease-out 0.4s both;"><span class="checkmark">✓</span>Exercise.</li>
+                        <li style="animation: slideInLeft 0.6s ease-out 0.6s both;"><span class="checkmark">✓</span>Blood loss compensation</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 10: Thank You -->
+        <div class="slide">
+            <div style="text-align: center; padding: 80px 40px; animation: fadeInUp 1s ease-out;">
+                <h1 style="font-size: 3.5em; color: #0052cc; margin-bottom: 50px; animation: bounceInDown 1s ease-out;">THANK YOU 🙏</h1>
+                <div style="background: white; border-left: 5px solid #1dd1a1; padding: 40px; border-radius: 10px; display: inline-block; animation: zoomInUp 0.8s ease-out 0.3s both; box-shadow: 0 10px 40px rgba(0,0,0,0.1);">
+                    <p style="color: #333; font-size: 1.1em; margin-bottom: 10px;"><strong>Sino-Aortic Mechanism Seminar</strong></p>
+                    <p style="color: #666;">Medical Physiology Department</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Navigation Controls -->
+    <div class="controls">
+        <button class="nav-button" id="prevBtn">❮</button>
+        <span class="slide-counter"><span id="currentSlide">1</span> / <span id="totalSlides">10</span></span>
+        <button class="nav-button" id="nextBtn">❯</button>
+    </div>
+
+    <script>
+        let currentSlide = 0;
+        const slides = document.querySelectorAll('.slide');
+        const totalSlides = slides.length;
+
+        // Update total slides count
+        document.getElementById('totalSlides').textContent = totalSlides;
+
+        function showSlide(n) {
+            // Remove active class from all slides
+            slides.forEach(slide => {
+                slide.classList.remove('active', 'prev');
+            });
+
+            // Add active class to current slide
+            slides[currentSlide].classList.add('active');
+
+            // Update counter
+            document.getElementById('currentSlide').textContent = currentSlide + 1;
+        }
+
+        function nextSlide() {
+            if (currentSlide < totalSlides - 1) {
+                currentSlide++;
+                showSlide(currentSlide);
+            }
+        }
+
+        function prevSlide() {
+            if (currentSlide > 0) {
+                slides[currentSlide].classList.add('prev');
+                currentSlide--;
+                showSlide(currentSlide);
+            }
+        }
+
+        // Event listeners
+        document.getElementById('nextBtn').addEventListener('click', nextSlide);
+        document.getElementById('prevBtn').addEventListener('click', prevSlide);
+
+        // Keyboard navigation
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowRight') nextSlide();
+            if (e.key === 'ArrowLeft') prevSlide();
+        });
+
+        // Initialize
+        showSlide(0);
+
+        // Add touch support for mobile
+        let touchStartX = 0;
+        let touchEndX = 0;
+
+        document.addEventListener('touchstart', (e) => {
+            touchStartX = e.changedTouches[0].screenX;
+        });
+
+        document.addEventListener('touchend', (e) => {
+            touchEndX = e.changedTouches[0].screenX;
+            handleSwipe();
+        });
+
+        function handleSwipe() {
+            if (touchEndX < touchStartX - 50) nextSlide();
+            if (touchEndX > touchStartX + 50) prevSlide();
+        }
+    </script>
+</body>
+</html>
